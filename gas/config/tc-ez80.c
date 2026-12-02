@@ -3195,14 +3195,12 @@ emit_ldxhl (char prefix, char opcode, expressionS *src, expressionS *d,const cha
 				{
 					q = frag_more (2);
 					*q++ = prefix;
+					*q = opcode + src->X_add_number;
 				}
 				else
 				{
 					q = frag_more (1);
-					if (disp_flag == 0)								//sves added
-					{
-						*q = opcode + src->X_add_number;
-					}
+					*q = opcode + src->X_add_number;
 				}
 			if (d)
 			{
@@ -4134,8 +4132,70 @@ zmasm_section (int ignore)
     }
 }
 
+static void
+s_zmasm_asect (int is_asect)
+{
+  char *name;
+  char c;
+
+  SKIP_WHITESPACE ();
+  if (*input_line_pointer == '"')
+    {
+      int len;
+      name = demand_copy_C_string (&len);
+      if (name == NULL)
+        {
+          ignore_rest_of_line ();
+          return;
+        }
+    }
+  else
+    {
+      name = input_line_pointer;
+      c = get_symbol_name (&name);
+      name = xstrdup (name);
+      restore_line_pointer (c);
+    }
+
+  if (name && *name)
+    {
+      subseg_new (name, 0);
+      if (now_seg != NULL)
+        {
+          flagword flags = bfd_section_flags (now_seg);
+          if (strcasecmp (name, "DATA") == 0 || strcasecmp (name, ".data") == 0)
+            flags |= SEC_ALLOC | SEC_LOAD | SEC_DATA;
+          else if (strcasecmp (name, "BSS") == 0 || strcasecmp (name, ".bss") == 0)
+            flags |= SEC_ALLOC;
+          else
+            flags |= SEC_ALLOC | SEC_LOAD | SEC_CODE | SEC_READONLY;
+          bfd_set_section_flags (now_seg, flags);
+        }
+    }
+
+  SKIP_WHITESPACE ();
+  if (is_asect && *input_line_pointer == ',')
+    {
+      expressionS exp;
+      input_line_pointer++;
+      SKIP_WHITESPACE ();
+      expression (&exp);
+      if (exp.X_op == O_constant && exp.X_add_number > 0)
+        {
+          char *p = frag_var (rs_org, 1, 1, (relax_substateT) 0,
+                              exp.X_add_symbol, exp.X_add_number, NULL);
+          *p = 0;
+        }
+    }
+
+  ignore_rest_of_line ();
+}
+
 const pseudo_typeS md_pseudo_table[] =
 {
+  { "asect", s_zmasm_asect, 1},
+  { "rsect", s_zmasm_asect, 0},
+  { "sect",  s_zmasm_asect, 0},
   { "assume", assume, 0},				//SVES ADDED ,support pseudo instructions .ASSUME
   { "cpu", cpu, 0},						//SVES ADDED ,support pseudo instructions .CPU
   { "macro", s_macro, 0},
