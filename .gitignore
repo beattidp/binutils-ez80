@@ -76,3 +76,8 @@ stamp-*
 /gmp*
 /isl*
 /gettext*
+
+# ignore local out-of-tree build and install directories
+/build/
+/install/
+*.dirstamp

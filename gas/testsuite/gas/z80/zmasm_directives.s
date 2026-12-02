@@ -1,0 +1,17 @@
+	.ASSUME ADL = 1
+	XDEF	start_lbl
+	XREF	ext_sym
+
+	SEGMENT	CODE
+
+EMIT_NOP MACRO
+	NOP
+	ENDMACRO
+
+start_lbl:
+	EMIT_NOP
+	DB	01H, 02H, "AB"
+	DW	1234H
+	DW24	123456H
+	DS	2, 0AAH
+	BLKP	2, 55H

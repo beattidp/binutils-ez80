@@ -41,6 +41,30 @@ The core GNU assembler parsing routines (`read.c`, `app.c`, `macro.c`, `listing.
 * **`gas/configure.tgt`**: Mapped `ez80-*-*` to the `ez80` target format profile.
 * **`gas/Makefile.am`**: Appended `tc-ez80.c` to the target format build sources.
 
+### Building, Installing, and Testing
+
+From an out-of-tree `build/` directory:
+
+```bash
+mkdir -p build && cd build
+../configure --target=ez80-elf --disable-werror --disable-gdb --disable-sim --prefix="$(pwd)/../install"
+make -j$(($(nproc)-1))
+make install
+```
+
+To expose the toolchain on your `PATH` (one-time symlink setup; subsequent `make install` runs update the installed binaries in place):
+
+```bash
+ln -sf "$(pwd)/../install/bin"/ez80-elf-* ~/.local/bin/
+```
+
+To run the GAS eZ80/ZMASM regression tests:
+
+```bash
+cd build
+make -j$(($(nproc)-1)) check-gas RUNTESTFLAGS="z80.exp"
+```
+
 ### Credit where Credit is Due:
 Although this port was started in 2014 by me initially paying an offshore development firm, I brought it to fruition in 2026 with the assistance of [Google Antigravity](http://antigravity.google/).  _Thank you!_
 
