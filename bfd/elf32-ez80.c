@@ -140,7 +140,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
     bfd_elf_generic_reloc, /* special_function */
     "R_EZ80_32",      /* name */
     false,        /* partial_inplace */
-    0xffffffff,      /* src_mask */
+    0,            /* src_mask */
     0xffffffff,      /* dst_mask */
     false),    /* pcrel_offset */
 
@@ -185,7 +185,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
     bfd_elf_generic_reloc, /* special_function */
     "R_EZ80_16",      /* name */
     false,        /* partial_inplace */
-    0xffff,    /* src_mask */
+    0,         /* src_mask */
     0xffff,    /* dst_mask */
     false),    /* pcrel_offset */
 
@@ -513,7 +513,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
     bfd_elf_generic_reloc, /* special_function */
     "R_EZ80_8",    /* name */
     false,        /* partial_inplace */
-    0x000000ff,      /* src_mask */
+    0,            /* src_mask */
     0x000000ff,      /* dst_mask */
     false),    /* pcrel_offset */
   /* lo8-part to use in  .byte lo8(sym).  */
@@ -571,7 +571,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
     bfd_elf_generic_reloc,  /* special_function */
     "R_EZ80_24",      /* name */
     false,     /* partial_inplace */
-    0xffffff,  /* src_mask */
+    0,         /* src_mask */
     0xffffff,  /* dst_mask */
     false),    /* pcrel_offset */
   /**
@@ -1220,11 +1220,9 @@ ez80_final_link_relocate (reloc_howto_type *                 howto,
     case R_EZ80_24:
       contents += rel->r_offset;
       srel = (bfd_signed_vma) relocation + rel->r_addend;
-      x = contents[0] | (contents[1] << 8) | (contents[2] << 16);
-      x += srel;
-      contents[0] = x & 0xff;
-      contents[1] = (x >> 8) & 0xff;
-      contents[2] = (x >> 16) & 0xff;
+      contents[0] = srel & 0xff;
+      contents[1] = (srel >> 8) & 0xff;
+      contents[2] = (srel >> 16) & 0xff;
       break;
 
     /**
