@@ -78,6 +78,7 @@ stamp-*
 /gettext*
 
 # ignore local out-of-tree build and install directories
-/build/
+/build*/
 /install/
 *.dirstamp
+*.log

@@ -41,13 +41,18 @@ The core GNU assembler parsing routines (`read.c`, `app.c`, `macro.c`, `listing.
 * **`gas/configure.tgt`**: Mapped `ez80-*-*` to the `ez80` target format profile.
 * **`gas/Makefile.am`**: Appended `tc-ez80.c` to the target format build sources.
 
+## 5. Debugger (`gdb/`) Integration
+* **`gdb/configure.tgt`**: Mapped `ez80*` alongside `z80*` to `z80-tdep.o`.
+* **`gdb/z80-tdep.c`**: Conditionally registered `bfd_arch_ez80` (and `bfd_arch_z80` when present in BFD) and added `is_ez80_adl_arch` / `is_ez80_z80_arch` / `is_ez80_arch` helpers so `elf32-ez80` binaries get 24-bit ADL registers (`EZ80_NUM_REGS`), eZ80 instruction decoding, and RSP remote debugging support.
+
 ### Building, Installing, and Testing
 
-From an out-of-tree `build/` directory:
+From an out-of-tree `build/` directory (requires `libgmp-dev`, `libmpfr-dev`, `libexpat1-dev`, `libncurses-dev`, and `python3-dev` for GDB):
 
 ```bash
 mkdir -p build && cd build
-../configure --target=ez80-elf --disable-werror --disable-gdb --disable-sim --prefix="$(pwd)/../install"
+../configure --target=ez80-elf --disable-werror --disable-nls --disable-sim --with-python=python3 --prefix="$(pwd)/../install"
+mkdir -p ld/ldscripts
 make -j$(($(nproc)-1))
 make install
 ```

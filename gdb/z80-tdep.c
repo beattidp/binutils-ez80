@@ -72,6 +72,27 @@ struct z80_gdbarch_tdep : gdbarch_tdep_base
   struct type *pc_type = nullptr;
 };
 
+static bool
+is_ez80_adl_arch (const struct bfd_arch_info *arch_info)
+{
+  return (arch_info->arch == bfd_arch_ez80
+	  || (arch_info->arch == bfd_arch_z80
+	      && arch_info->mach == bfd_mach_ez80_adl));
+}
+
+static bool
+is_ez80_z80_arch (const struct bfd_arch_info *arch_info)
+{
+  return (arch_info->arch == bfd_arch_z80
+	  && arch_info->mach == bfd_mach_ez80_z80);
+}
+
+static bool
+is_ez80_arch (const struct bfd_arch_info *arch_info)
+{
+  return is_ez80_adl_arch (arch_info) || is_ez80_z80_arch (arch_info);
+}
+
 /* At any time stack frame contains following parts:
    [<current PC>]
    [<temporaries, y bytes>]
@@ -847,7 +868,7 @@ z80_software_single_step (struct regcache *regcache)
       regcache->cooked_read (Z80_SP_REGNUM, &addr);
       read_memory (addr, buf, 3);
       addr = buf[1] * 0x100 + buf[0];
-      if (gdbarch_bfd_arch_info (gdbarch)->mach == bfd_mach_ez80_adl)
+      if (is_ez80_adl_arch (gdbarch_bfd_arch_info (gdbarch)))
 	addr = addr * 0x100 + buf[2];
       break;
     }
@@ -1126,7 +1147,7 @@ z80_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
     = gdbarch_alloc (&info, gdbarch_tdep_up (new z80_gdbarch_tdep));
   z80_gdbarch_tdep *tdep = gdbarch_tdep<z80_gdbarch_tdep> (gdbarch);
 
-  if (mach == bfd_mach_ez80_adl)
+  if (is_ez80_adl_arch (info.bfd_arch_info))
     {
       tdep->addr_length = 3;
       set_gdbarch_max_insn_length (gdbarch, 6);
@@ -1153,8 +1174,8 @@ z80_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
   set_gdbarch_ptr_bit (gdbarch, tdep->addr_length * TARGET_CHAR_BIT);
   set_gdbarch_addr_bit (gdbarch, tdep->addr_length * TARGET_CHAR_BIT);
 
-  set_gdbarch_num_regs (gdbarch, (mach == bfd_mach_ez80_adl) ? EZ80_NUM_REGS
-							     : Z80_NUM_REGS);
+  set_gdbarch_num_regs (gdbarch, is_ez80_adl_arch (info.bfd_arch_info)
+				 ? EZ80_NUM_REGS : Z80_NUM_REGS);
   set_gdbarch_sp_regnum (gdbarch, Z80_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, Z80_PC_REGNUM);
 
@@ -1392,20 +1413,14 @@ z80_get_insn_info (struct gdbarch *gdbarch, const gdb_byte *buf, int *size)
 {
   int code;
   const struct z80_insn_info *info;
-  unsigned long mach = gdbarch_bfd_arch_info (gdbarch)->mach;
+  const struct bfd_arch_info *arch_info = gdbarch_bfd_arch_info (gdbarch);
   *size = 0;
-  switch (mach)
-    {
-    case bfd_mach_ez80_z80:
-      info = &ez80_main_insn_table[4]; /* skip force_nops */
-      break;
-    case bfd_mach_ez80_adl:
-      info = &ez80_adl_main_insn_table[4]; /* skip force_nops */
-      break;
-    default:
-      info = &ez80_main_insn_table[8]; /* skip eZ80 prefixes and force_nops */
-      break;
-    }
+  if (is_ez80_adl_arch (arch_info))
+    info = &ez80_adl_main_insn_table[4]; /* skip force_nops */
+  else if (is_ez80_z80_arch (arch_info))
+    info = &ez80_main_insn_table[4]; /* skip force_nops */
+  else
+    info = &ez80_main_insn_table[8]; /* skip eZ80 prefixes and force_nops */
   do
     {
       for (; ((code = buf[*size]) & info->mask) != info->code; ++info)
@@ -1415,7 +1430,7 @@ z80_get_insn_info (struct gdbarch *gdbarch, const gdb_byte *buf, int *size)
       switch (info->type)
 	{
 	case insn_z80:
-	  if (mach == bfd_mach_ez80_z80 || mach == bfd_mach_ez80_adl)
+	  if (is_ez80_arch (arch_info))
 	    info = &ez80_main_insn_table[0];
 	  else
 	    info = &ez80_main_insn_table[8];
@@ -1433,7 +1448,7 @@ z80_get_insn_info (struct gdbarch *gdbarch, const gdb_byte *buf, int *size)
 	  break;
 	*/
 	case insn_z80_ddfd:
-	  if (mach == bfd_mach_ez80_z80 || mach == bfd_mach_ez80_adl)
+	  if (is_ez80_arch (arch_info))
 	    info = &ez80_ddfd_insn_table[0];
 	  else
 	    info = &ez80_ddfd_insn_table[2];
@@ -1458,6 +1473,9 @@ z80_get_insn_info (struct gdbarch *gdbarch, const gdb_byte *buf, int *size)
 
 INIT_GDB_FILE (z80_tdep)
 {
-  gdbarch_register (bfd_arch_z80, z80_gdbarch_init);
+  if (bfd_lookup_arch (bfd_arch_z80, 0) != NULL)
+    gdbarch_register (bfd_arch_z80, z80_gdbarch_init);
+  if (bfd_lookup_arch (bfd_arch_ez80, 0) != NULL)
+    gdbarch_register (bfd_arch_ez80, z80_gdbarch_init);
   initialize_tdesc_z80 ();
 }
