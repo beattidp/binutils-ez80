@@ -51,17 +51,13 @@ From an out-of-tree `build/` directory (requires `libgmp-dev`, `libmpfr-dev`, `l
 
 ```bash
 mkdir -p build && cd build
-../configure --target=ez80-elf --disable-werror --disable-nls --disable-sim --with-python=python3 --prefix="$(pwd)/../install"
+../configure --target=ez80-elf --disable-werror --disable-nls --disable-sim --with-python=python3 --prefix="$HOME/.local"
 mkdir -p ld/ldscripts
 make -j$(($(nproc)-1))
 make install
 ```
 
-To expose the toolchain on your `PATH` (one-time symlink setup; subsequent `make install` runs update the installed binaries in place):
-
-```bash
-ln -sf "$(pwd)/../install/bin"/ez80-elf-* ~/.local/bin/
-```
+Installing directly to `--prefix="$HOME/.local"` places `ez80-elf-*` on `PATH` (`~/.local/bin/`) and populates `~/.local/ez80-elf/bin/` and `~/.local/ez80-elf/lib/ldscripts/`, allowing cross-GCC (`--target=ez80-elf --prefix="$HOME/.local"`) to find `as` and `ld` automatically.
 
 To run the GAS eZ80/ZMASM regression tests:
 
