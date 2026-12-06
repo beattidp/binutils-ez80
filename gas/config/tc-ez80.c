@@ -806,6 +806,9 @@ ez80_md_end (void)
       mach_type = 0;
     }
 
+  if (adl_mode != 0)
+    mach_type = bfd_mach_ez80_adl;
+
   if (stdoutput)
     bfd_set_arch_mach (stdoutput, TARGET_ARCH, mach_type);
 }
@@ -2119,6 +2122,11 @@ emit_lea (char prefix, char opcode, const char * args)
 		if(error_value)
 			error_report();
 		number = disp_lea(args);
+	if ((term.X_md) || (term.X_op != O_register))
+	{
+		ill_op ();
+		return args;
+	}
     switch (term.X_add_number)
     {
 	case REG_IX:
@@ -2132,8 +2140,13 @@ emit_lea (char prefix, char opcode, const char * args)
 				case 'X': *q++ = 0x32; break;
 				case 'y':
 				case 'Y': *q++ = 0x54; break;
-				default : ill_op();	break;
+				default : ill_op(); return args;
 			}
+		}
+		else
+		{
+			ill_op ();
+			return args;
 		}
 	break;
 
@@ -2148,8 +2161,13 @@ emit_lea (char prefix, char opcode, const char * args)
 				case 'X': *q++ = 0x55; break;
 				case 'y':
 				case 'Y': *q++ = 0x33; break;
-				default : ill_op();	break;
+				default : ill_op(); return args;
 			}
+		}
+		else
+		{
+			ill_op ();
+			return args;
 		}
 	break;
 
@@ -2164,8 +2182,13 @@ emit_lea (char prefix, char opcode, const char * args)
 				case 'X': *q++ = 0x02; break;
 				case 'y':
 				case 'Y': *q++ = 0x03; break;
-				default : ill_op();	break;
+				default : ill_op(); return args;
 			}
+		}
+		else
+		{
+			ill_op ();
+			return args;
 		}
 	break;
 
@@ -2180,8 +2203,13 @@ emit_lea (char prefix, char opcode, const char * args)
 				case 'X': *q++ = 0x12; break;
 				case 'y':
 				case 'Y': *q++ = 0x13; break;
-				default : ill_op();	break;
+				default : ill_op(); return args;
 			}
+		}
+		else
+		{
+			ill_op ();
+			return args;
 		}
 	break;
 	case REG_HL:
@@ -2195,14 +2223,21 @@ emit_lea (char prefix, char opcode, const char * args)
 				case 'X': *q++ = 0x22; break;
 				case 'y':
 				case 'Y': *q++ = 0x23; break;
-				default : ill_op();	break;
+				default : ill_op(); return args;
 			}
+		}
+		else
+		{
+			ill_op ();
+			return args;
 		}
 	break;
 	/* Fall through.  */
 	default:
 		ill_op ();
+		return args;
     }	
+	if (q != NULL)
 		*q = number ;
   return args;
 }
@@ -2463,13 +2498,7 @@ emit_logic (char prefix, char opcode, const char * args)
 	}
 	else
 	{
-		if (zmasm_syntax)
-			p = emit_s (0, prefix, args);
-		else
-		{
-			error (_("bad instruction syntax"));
-			return p;
-		}
+		p = emit_s (0, prefix, args);
 	}
 	return p;
 }

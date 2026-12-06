@@ -37,6 +37,12 @@ compatible (const bfd_arch_info_type *a, const bfd_arch_info_type *b)
   if (a->mach == b->mach)
     return a;
 
+  if (a->mach == bfd_mach_ez80_adl)
+    return a;
+
+  if (b->mach == bfd_mach_ez80_adl)
+    return b;
+
   return (a->arch == bfd_arch_ez80) ? & bfd_ez80_arch : NULL;
 }
 
@@ -48,7 +54,9 @@ compatible (const bfd_arch_info_type *a, const bfd_arch_info_type *b)
 
 static const bfd_arch_info_type arch_info_struct[] =
 {
-  N (bfd_mach_ez80,       "ez80",        false, NULL)
+  N (bfd_mach_ez80,       "ez80",        false, M(1)),
+  { 24, 24, 8, bfd_arch_ez80, bfd_mach_ez80_adl, "ez80", "ez80-adl", 0, false,
+    compatible, bfd_default_scan, bfd_arch_default_fill, NULL }
 };
 
 const bfd_arch_info_type bfd_ez80_arch = N (0, "ez80-any", true, M(0));

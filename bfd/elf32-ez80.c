@@ -1468,6 +1468,8 @@ bfd_elf_ez80_final_write_processing (bfd *abfd)
   elf_elfheader (abfd)->e_flags &= ~ EF_EZ80_MACH;
   elf_elfheader (abfd)->e_flags |= val;
   elf_elfheader (abfd)->e_flags |= EF_EZ80_LINKRELAX_PREPARED;
+  if (bfd_get_mach (abfd) == bfd_mach_ez80_adl)
+    elf_elfheader (abfd)->e_flags |= EF_EZ80_ADL;
   return _bfd_elf_final_write_processing (abfd);
 }
 
@@ -1476,7 +1478,9 @@ bfd_elf_ez80_final_write_processing (bfd *abfd)
 static bool
 elf32_ez80_object_p (bfd *abfd)
 {
-  unsigned int e_set = bfd_mach_ez80;
+  unsigned int e_set = (elf_elfheader (abfd)->e_flags & EF_EZ80_ADL)
+		       ? bfd_mach_ez80_adl
+		       : bfd_mach_ez80;
 #if 0
   if (elf_elfheader (abfd)->e_machine == EM_EZ80
       || elf_elfheader (abfd)->e_machine == EM_EZ80_OLD)
@@ -3161,6 +3165,31 @@ elf32_ez80_build_stubs (struct bfd_link_info *info)
   return true;
 }
 
+static bool
+elf32_ez80_merge_private_bfd_data (bfd *ibfd, struct bfd_link_info *info)
+{
+  bfd *obfd = info->output_bfd;
+  flagword in_flags;
+
+  if (bfd_get_flavour (ibfd) != bfd_target_elf_flavour
+      || bfd_get_flavour (obfd) != bfd_target_elf_flavour)
+    return true;
+
+  in_flags = elf_elfheader (ibfd)->e_flags;
+  if (!elf_flags_init (obfd))
+    {
+      elf_flags_init (obfd) = true;
+      elf_elfheader (obfd)->e_flags = in_flags;
+    }
+  else
+    elf_elfheader (obfd)->e_flags |= (in_flags & EF_EZ80_ADL);
+
+  if (elf_elfheader (obfd)->e_flags & EF_EZ80_ADL)
+    bfd_set_arch_mach (obfd, bfd_arch_ez80, bfd_mach_ez80_adl);
+
+  return true;
+}
+
 #define ELF_ARCH     bfd_arch_ez80
 #define ELF_TARGET_ID      EZ80_ELF_DATA
 #define ELF_MACHINE_CODE   EM_EZ80
@@ -3185,6 +3214,7 @@ elf32_ez80_build_stubs (struct bfd_link_info *info)
 #define elf_backend_object_p     elf32_ez80_object_p
 
 #define bfd_elf32_bfd_relax_section elf32_ez80_relax_section
+#define bfd_elf32_bfd_merge_private_bfd_data elf32_ez80_merge_private_bfd_data
 #define bfd_elf32_bfd_get_relocated_section_contents \
                                         elf32_ez80_get_relocated_section_contents
 

@@ -31,6 +31,9 @@
    as reference for the relocations so that linker relaxation is possible.  */
 #define EF_EZ80_LINKRELAX_PREPARED 0x80
 
+/* If bit #8 is set, the object was assembled in 24-bit ADL mode.  */
+#define EF_EZ80_ADL 0x100
+
 #define E_EZ80_MACH_190     1
 #define E_EZ80_MACH_L92     2
 #define E_EZ80_MACH_F91     3

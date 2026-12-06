@@ -169,6 +169,7 @@
 #include "elf/xstormy16.h"
 #include "elf/xtensa.h"
 #include "elf/z80.h"
+#include "elf/ez80.h"
 #include "elf/loongarch.h"
 #include "elf/bpf.h"
 
@@ -2680,6 +2681,10 @@ dump_relocations (Filedata *          filedata,
 	  rtype = elf_z80_reloc_type (type);
 	  break;
 
+	case EM_EZ80:
+	  rtype = elf_ez80_reloc_type (type);
+	  break;
+
 	case EM_LOONGARCH:
 	  rtype = elf_loongarch_reloc_type (type);
 	  break;
@@ -3801,6 +3806,7 @@ get_machine_name (unsigned e_machine)
     case EM_CSR_KALIMBA:	return "CSR Kalimba architecture family";
       /* 220 */
     case EM_Z80:		return "Zilog Z80";
+    case EM_EZ80:		return "Zilog eZ80";
     case EM_VISIUM:		return "CDS VISIUMcore processor";
     case EM_FT32:               return "FTDI Chip FT32";
     case EM_MOXIE:              return "Moxie";
@@ -5254,6 +5260,33 @@ decode_Z80_machine_flags (char *out, unsigned int e_flags)
 }
 
 static char *
+decode_EZ80_machine_flags (char *out, unsigned int e_flags)
+{
+  switch (e_flags & EF_EZ80_MACH)
+    {
+    case E_EZ80_MACH_190:
+      out = stpcpy (out, ", eZ80190");
+      break;
+    case E_EZ80_MACH_L92:
+      out = stpcpy (out, ", eZ80L92");
+      break;
+    case E_EZ80_MACH_F91:
+      out = stpcpy (out, ", eZ80F91");
+      break;
+    default:
+      break;
+    }
+
+  if (e_flags & EF_EZ80_ADL)
+    out = stpcpy (out, ", ADL");
+
+  if (e_flags & EF_EZ80_LINKRELAX_PREPARED)
+    out = stpcpy (out, ", linkrelax");
+
+  return out;
+}
+
+static char *
 decode_AMDGPU_machine_flags (char *out, unsigned int e_flags, Filedata *filedata)
 {
   unsigned char *e_ident = filedata->file_header.e_ident;
@@ -5597,6 +5630,10 @@ get_machine_flags (Filedata * filedata, unsigned e_flags, unsigned e_machine)
 
 	case EM_Z80:
 	  out = decode_Z80_machine_flags (out, e_flags);
+	  break;
+
+	case EM_EZ80:
+	  out = decode_EZ80_machine_flags (out, e_flags);
 	  break;
 
 	case EM_LOONGARCH:
@@ -16135,6 +16172,8 @@ is_32bit_abs_reloc (Filedata * filedata, unsigned int reloc_type)
       return reloc_type == 1; /* R_XTENSA_32.  */
     case EM_Z80:
       return reloc_type == 6; /* R_Z80_32.  */
+    case EM_EZ80:
+      return reloc_type == 1; /* R_EZ80_32.  */
     default:
       {
 	static unsigned int prev_warn = 0;
@@ -16331,6 +16370,8 @@ is_24bit_abs_reloc (Filedata * filedata, unsigned int reloc_type)
       return reloc_type == 5; /* R_FT32_20.  */
     case EM_Z80:
       return reloc_type == 5; /* R_Z80_24. */
+    case EM_EZ80:
+      return reloc_type == 30; /* R_EZ80_24.  */
     default:
       return false;
     }
@@ -16405,6 +16446,8 @@ is_16bit_abs_reloc (Filedata * filedata, unsigned int reloc_type)
       return reloc_type == 3; /* R_XGATE_16.  */
     case EM_Z80:
       return reloc_type == 4; /* R_Z80_16.  */
+    case EM_EZ80:
+      return reloc_type == 4; /* R_EZ80_16.  */
     default:
       return false;
     }
@@ -16422,6 +16465,8 @@ is_8bit_abs_reloc (Filedata * filedata, unsigned int reloc_type)
       return reloc_type == 54; /* R_RISCV_SET8.  */
     case EM_Z80:
       return reloc_type == 1;  /* R_Z80_8.  */
+    case EM_EZ80:
+      return reloc_type == 26; /* R_EZ80_8.  */
     case EM_MICROBLAZE:
       return (reloc_type == 33 /* R_MICROBLAZE_32_NONE.  */
 	      || reloc_type == 0 /* R_MICROBLAZE_NONE.  */
@@ -16668,6 +16713,7 @@ is_none_reloc (Filedata * filedata, unsigned int reloc_type)
     case EM_TI_C6000:/* R_C6000_NONE.  */
     case EM_X86_64:  /* R_X86_64_NONE.  */
     case EM_Z80:     /* R_Z80_NONE. */
+    case EM_EZ80:    /* R_EZ80_NONE. */
     case EM_WEBASSEMBLY: /* R_WASM32_NONE.  */
       return reloc_type == 0;
 

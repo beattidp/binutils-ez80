@@ -55,6 +55,7 @@
 
 /* Define some functions to be called by generic code.  */
 #define md_end               ez80_md_end
+#define elf_tc_final_processing ez80_md_end
 #define md_start_line_hook() { if (ez80_start_line_hook ()) continue; }
 #define TC_CONS_FIX_NEW(f,w,s,e,r)  ez80_cons_fix_new ((f), (w), (s), (e))
 
