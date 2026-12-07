@@ -3233,7 +3233,7 @@ emit_ldxhl (char prefix, char opcode, expressionS *src, expressionS *d,const cha
 				}
 			if (d)
 			{
-				if (disp_flag == 0)									//sves added
+				if (disp_flag != 0)									//sves added
 					emit_byte (d, BFD_RELOC_Z80_DISP8);
 			}
 		}
@@ -3251,10 +3251,10 @@ emit_ldxhl (char prefix, char opcode, expressionS *src, expressionS *d,const cha
 			*q = opcode^0x46;
 			if (d)
 			{
-				if (disp_flag == 0)										//sves added
+				if (disp_flag != 0)										//sves added
 					emit_byte (d, BFD_RELOC_Z80_DISP8);
 			}
-			if (disp_flag == 0)											//sves added
+			if (disp_flag != 0)											//sves added
 				emit_byte (src, BFD_RELOC_8);
 		}
 	}
@@ -4407,7 +4407,7 @@ static table_t instab[] =
   { "mlt.s", 0xED, 0x4C, emit_mlt },			//sves added
   { "mulub", 0xED, 0xC5, emit_mulub },			/* R800 only.  */
   { "muluw", 0xED, 0xC3, emit_muluw }, 			/* R800 only.  */
-  { "neg",  0xee, 0x44, emit_insn },			//sves added  
+  { "neg",  0xed, 0x44, emit_insn },			//sves added  
   { "nop",  0x00, 0x00, emit_insn },
   //{ "or",   0x00, 0xB0, emit_s }, 			//sves modified
   { "or",   0xB0, 0x00, emit_logic }, 			//sves added 
