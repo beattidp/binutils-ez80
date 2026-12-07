@@ -132,7 +132,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
 
   HOWTO (R_EZ80_32,      /* type */
     0,         /* rightshift */
-    2,         /* size (0 = byte, 1 = short, 2 = long) */
+    4,         /* size (in bytes) */
     32,        /* bitsize */
     false,        /* pc_relative */
     0,         /* bitpos */
@@ -177,7 +177,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
   /* A 16 bit absolute relocation.  */
   HOWTO (R_EZ80_16,      /* type */
     0,         /* rightshift */
-    1,         /* size (0 = byte, 1 = short, 2 = long) */
+    2,         /* size (in bytes) */
     16,        /* bitsize */
     false,        /* pc_relative */
     0,         /* bitpos */
@@ -505,7 +505,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
   /* 8 bit offset.  */
   HOWTO (R_EZ80_8,    /* type */
     0,         /* rightshift */
-    0,         /* size (0 = byte, 1 = short, 2 = long) */
+    1,         /* size (in bytes) */
     8,         /* bitsize */
     false,        /* pc_relative */
     0,         /* bitpos */
@@ -563,7 +563,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
    */
   HOWTO (R_EZ80_24,       /* type */
     0,         /* rightshift */
-    2,         /* size (0 = byte, 1 = short, 2 = long) */
+    3,         /* size (in bytes) */
     24,        /* bitsize */
     false,     /* pc_relative */
     0,         /* bitpos */
@@ -579,7 +579,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
    */
   HOWTO (R_EZ80_8_PCREL,  /* type */
     0,         /* rightshift */
-    0,         /* size (0 = byte, 1 = short, 2 = long) */
+    1,         /* size (in bytes) */
     8,         /* bitsize */
     true,      /* pc_relative */
     0,         /* bitpos */
@@ -595,7 +595,7 @@ static reloc_howto_type elf_ez80_howto_table[] =
    */
   HOWTO (R_EZ80_DISP8,    /* type */
     0,         /* rightshift */
-    0,         /* size (0 = byte, 1 = short, 2 = long) */
+    1,         /* size (in bytes) */
     8,         /* bitsize */
     false,     /* pc_relative */
     0,         /* bitpos */
